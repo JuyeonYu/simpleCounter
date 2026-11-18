@@ -41,6 +41,7 @@ enum SharedStorage {
     guard let index = counters.firstIndex(where: { $0.id == id }) else { return nil }
     counters[index].apply(mode)
     saveCounters(counters)
+    recordCountAction()
     return counters[index]
   }
 
@@ -89,5 +90,53 @@ enum SharedStorage {
     guard defaults.bool(forKey: pendingPaywallKey) else { return false }
     defaults.removeObject(forKey: pendingPaywallKey)
     return true
+  }
+
+  // MARK: - 리뷰 요청
+
+  private static let totalCountActionsKey = "TotalCountActions"
+  private static let usageDayCountKey = "UsageDayCount"
+  private static let lastUsageDayKey = "LastUsageDay"
+  private static let reviewRequestedVersionKey = "ReviewRequestedVersion"
+
+  /// 리뷰를 묻기 전에 필요한 최소 사용량.
+  /// 길게 누르면 0.1초마다 올라가므로 횟수만 보면 한 번의 길게 누르기로도 넘어간다.
+  /// 그래서 며칠에 걸쳐 썼는지를 같이 본다
+  static let reviewMinimumCountActions = 50
+  static let reviewMinimumUsageDays = 3
+
+  /// 위젯·제어 센터·워치에서 센 것도 포함 (모두 apply를 거침)
+  private static func recordCountAction() {
+    defaults.set(defaults.integer(forKey: totalCountActionsKey) + 1, forKey: totalCountActionsKey)
+  }
+
+  /// 앱을 연 날짜가 지난번과 다를 때만 사용 일수를 올림
+  static func recordUsageDay(_ date: Date = Date()) {
+    let today = usageDayStamp(for: date)
+    guard defaults.string(forKey: lastUsageDayKey) != today else { return }
+    defaults.set(today, forKey: lastUsageDayKey)
+    defaults.set(defaults.integer(forKey: usageDayCountKey) + 1, forKey: usageDayCountKey)
+  }
+
+  private static func usageDayStamp(for date: Date) -> String {
+    let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
+  }
+
+  /// 충분히 써 본 사용자이고, 이 버전에서 아직 묻지 않았을 때만 true.
+  /// (실제로 창을 띄울지는 App Store가 다시 판단한다 — 1년에 세 번까지)
+  static func shouldRequestReview(appVersion: String) -> Bool {
+    defaults.integer(forKey: totalCountActionsKey) >= reviewMinimumCountActions
+      && defaults.integer(forKey: usageDayCountKey) >= reviewMinimumUsageDays
+      && defaults.string(forKey: reviewRequestedVersionKey) != appVersion
+  }
+
+  static func markReviewRequested(appVersion: String) {
+    defaults.set(appVersion, forKey: reviewRequestedVersionKey)
+  }
+
+  /// CFBundleShortVersionString (예: "1.2")
+  static var appVersion: String {
+    Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
   }
 }

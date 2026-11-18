@@ -9,6 +9,25 @@ import Foundation
 
 import SwiftUI
 
+// MARK: - Pro 표시
+
+extension Color {
+  /// 글로우에 쓰는 단색 금색
+  static let proGlow = Color(red: 1.00, green: 0.76, blue: 0.20)
+}
+
+extension ShapeStyle where Self == LinearGradient {
+  /// Pro 표시에 쓰는 금색 그라디언트. 검정 배경에서도 컬러 배경에서도 눈에 띈다
+  static var proGold: LinearGradient {
+    LinearGradient(
+      colors: [Color(red: 1.00, green: 0.87, blue: 0.42),
+               Color(red: 0.97, green: 0.64, blue: 0.09)],
+      startPoint: .top,
+      endPoint: .bottom
+    )
+  }
+}
+
 extension Color {
   var opposite: Color {
     let uiColor = UIColor(self)

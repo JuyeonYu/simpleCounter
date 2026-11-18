@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import StoreKit
 
 struct ContentView: View {
   private static let addPageID = UUID()
@@ -13,6 +14,7 @@ struct ContentView: View {
   @State private var store = CounterStore.shared
   @State private var proStore = ProStore.shared
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.requestReview) private var requestReview
 
   @State private var timer: Timer?
   @AppStorage("HapticsEnabled") private var hapticsEnabled: Bool = true
@@ -51,10 +53,12 @@ struct ContentView: View {
       guard scenePhase == .active else { return }
       // 위젯·제어 센터·워치에서 바뀐 값 반영
       store.reload()
+      SharedStorage.recordUsageDay()
       if SharedStorage.consumePendingPaywall() {
         showPaywall = true
       }
       Task { await proStore.refreshEntitlement() }
+      requestReviewIfEarned()
     }
     .onOpenURL { url in
       if url.host == "pro" {
@@ -121,22 +125,15 @@ struct ContentView: View {
                   .padding()
               })
 
-              // 비어 있으면 보이지 않고, 이 자리를 탭하면 바로 입력
-              TextField("", text: count.label)
-                .font(.system(size: 28, weight: .medium))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(count.wrappedValue.foregroundColor)
-                .tint(count.wrappedValue.foregroundColor)
-                .lineLimit(1)
-                .submitLabel(.done)
-                .focused($isEditingLabel)
-                .frame(height: 44)
-                .padding(.horizontal)
-                .onChange(of: count.wrappedValue.label) {
-                  store.save()
-                }
+              labelField(count)
             }
             .padding(.top, 34)
+          }
+          // 결제 입구를 마지막 페이지에 숨겨두지 않는다. 구매 전에는 항상 여기 있다
+          .overlay(alignment: .topTrailing) {
+            if !store.isPro {
+              proBadge
+            }
           }
         }
 
@@ -166,6 +163,82 @@ struct ContentView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(count.wrappedValue.backgroundColor)
     }
+  }
+
+  /// 우상단 Pro 입구. 왕관 + 금색 + 은은한 글로우 — 유료 해제를 뜻하는 가장 흔한 조합이라
+  /// 따로 배울 게 없다. 구매하면 사라진다
+  private var proBadge: some View {
+    Button {
+      isEditingLabel = false
+      showPaywall = true
+    } label: {
+      Image(systemName: "crown.fill")
+        .font(.system(size: 19, weight: .semibold))
+        .foregroundStyle(.proGold)
+        .shadow(color: .proGlow.opacity(0.9), radius: 7)
+        .shadow(color: .proGlow.opacity(0.5), radius: 14)
+        // 숫자를 세다가 잘못 누르지 않도록 꼭짓점에서 조금 떨어뜨린다
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+    }
+    .padding(.trailing, 4)
+    .accessibilityLabel("Pro")
+  }
+
+  /// 숫자 위의 레이블 자리 (Pro).
+  /// 비어 있으면 아무것도 안 보여서 자리가 있다는 걸 아무도 몰랐다.
+  /// 글자를 넣는 대신 짧은 선 하나로 "여기에 쓸 수 있다"만 알린다
+  @ViewBuilder
+  private func labelField(_ count: Binding<CountModel>) -> some View {
+    let model = count.wrappedValue
+    ZStack(alignment: .bottom) {
+      if store.isPro {
+        TextField("", text: count.label)
+          .font(.system(size: 28, weight: .medium))
+          .multilineTextAlignment(.center)
+          .foregroundStyle(model.foregroundColor)
+          .tint(model.foregroundColor)
+          .lineLimit(1)
+          .submitLabel(.done)
+          .focused($isEditingLabel)
+          .onChange(of: model.label) {
+            store.save()
+          }
+      } else {
+        // 이미 넣어둔 이름은 지우지 않고 보여주기만 한다. 누르면 Pro 화면으로
+        Text(model.label)
+          .font(.system(size: 28, weight: .medium))
+          .foregroundStyle(model.foregroundColor)
+          .lineLimit(1)
+          // 비어 있어도 누를 자리가 남도록 44pt를 채운다
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .contentShape(Rectangle())
+          .onTapGesture {
+            isEditingLabel = false
+            showPaywall = true
+          }
+      }
+
+      if model.label.isEmpty && !isEditingLabel {
+        labelHint(for: model)
+      }
+    }
+    .frame(height: 44)
+    .padding(.horizontal)
+  }
+
+  /// 빈칸 하나. Pro 전에는 자물쇠가 붙는다
+  private func labelHint(for count: CountModel) -> some View {
+    HStack(spacing: 7) {
+      Capsule()
+        .frame(width: 64, height: 2)
+      if !store.isPro {
+        Image(systemName: "lock.fill")
+          .font(.system(size: 11, weight: .semibold))
+      }
+    }
+    .foregroundStyle(count.foregroundColor.opacity(0.4))
+    .allowsHitTesting(false)
   }
 
   /// 평소엔 진동 토글, 길게 누르면 삭제 버튼으로 바뀜
@@ -230,8 +303,41 @@ struct ContentView: View {
           }
       }
       .accessibilityLabel("Add")
+
+      // 앱 밖에서도 셀 수 있다는 걸 알리는 유일한 자리.
+      // 이게 없으면 위젯을 홈 화면에 먼저 올려본 사람만 Pro가 있다는 걸 알게 된다
+      if !store.isPro {
+        VStack {
+          Spacer()
+          proTeaser
+            .padding(.bottom, 96)
+        }
+      }
     }
     .ignoresSafeArea()
+  }
+
+  /// 글자 없이 Pro가 열어주는 자리(잠금화면·홈화면·워치)만 보여주고, 누르면 Pro 화면으로
+  private var proTeaser: some View {
+    Button {
+      showPaywall = true
+    } label: {
+      HStack(spacing: 28) {
+        ForEach(["lock.iphone", "apps.iphone", "applewatch"], id: \.self) { symbol in
+          Image(systemName: symbol)
+            .font(.system(size: 26))
+        }
+      }
+      .foregroundStyle(.white.opacity(0.45))
+      .padding(.horizontal, 28)
+      .padding(.vertical, 16)
+      .overlay(alignment: .top) {
+        Image(systemName: "crown.fill")
+          .font(.system(size: 14))
+          .foregroundStyle(.yellow)
+      }
+    }
+    .accessibilityLabel("Pro")
   }
 
   // MARK: - 동작
@@ -247,6 +353,21 @@ struct ContentView: View {
   private func stopRepeating() {
     timer?.invalidate()
     timer = nil
+  }
+
+  /// 충분히 써 본 사용자에게만 버전당 한 번 리뷰를 묻는다.
+  /// Pro 안내와 겹치면 묻지 않고, 다음에 다시 기회를 준다
+  private func requestReviewIfEarned() {
+    guard !showPaywall else { return }
+    let version = SharedStorage.appVersion
+    guard SharedStorage.shouldRequestReview(appVersion: version) else { return }
+    Task {
+      // 화면이 자리를 잡은 뒤에 물어본다
+      try? await Task.sleep(for: .seconds(2))
+      guard !showPaywall else { return }
+      SharedStorage.markReviewRequested(appVersion: version)
+      requestReview()
+    }
   }
 
   private func addCounter() {
