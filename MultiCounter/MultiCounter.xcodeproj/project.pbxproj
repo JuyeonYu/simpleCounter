@@ -33,6 +33,7 @@
 		D67B72A62C7B55F900587FDF /* MultiCounterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A52C7B55F900587FDF /* MultiCounterApp.swift */; };
 		D67B72A82C7B55F900587FDF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A72C7B55F900587FDF /* ContentView.swift */; };
 		D67B72AA2C7B55F900587FDF /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A92C7B55F900587FDF /* Item.swift */; };
+		D6A1C0DE2C7B55FA00587F02 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */; };
 		D67B72AC2C7B55FA00587FDF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D67B72AB2C7B55FA00587FDF /* Assets.xcassets */; };
 		D67B72B02C7B55FA00587FDF /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D67B72AF2C7B55FA00587FDF /* Preview Assets.xcassets */; };
 		D67B72B72C7B65D200587FDF /* CountStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72B62C7B65D200587FDF /* CountStateView.swift */; };
@@ -114,6 +115,7 @@
 		D67B72A52C7B55F900587FDF /* MultiCounterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCounterApp.swift; sourceTree = "<group>"; };
 		D67B72A72C7B55F900587FDF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D67B72A92C7B55F900587FDF /* Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Item.swift; sourceTree = "<group>"; };
+		D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D67B72AB2C7B55FA00587FDF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D67B72AD2C7B55FA00587FDF /* MultiCounter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MultiCounter.entitlements; sourceTree = "<group>"; };
 		D67B72AF2C7B55FA00587FDF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -226,6 +228,7 @@
 				D67B72B62C7B65D200587FDF /* CountStateView.swift */,
 				D67B72A92C7B55F900587FDF /* Item.swift */,
 				D67B72AB2C7B55FA00587FDF /* Assets.xcassets */,
+				D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */,
 				D67B72AD2C7B55FA00587FDF /* MultiCounter.entitlements */,
 				D67B72AE2C7B55FA00587FDF /* Preview Content */,
 				C60F418B438AFBA771D27C88 /* CounterStore.swift */,
@@ -349,6 +352,9 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
+				de,
+				tr,
 			);
 			mainGroup = D67B72992C7B55F900587FDF;
 			productRefGroup = D67B72A32C7B55F900587FDF /* Products */;
@@ -382,6 +388,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D6A1C0DE2C7B55FA00587F02 /* Localizable.xcstrings in Resources */,
 				D67B72B02C7B55FA00587FDF /* Preview Assets.xcassets in Resources */,
 				D67B72AC2C7B55FA00587FDF /* Assets.xcassets in Resources */,
 			);
