@@ -1,28 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "A counter button one swipe away (iOS 18 and later)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "زر عدّاد على بُعد سحبة واحدة (iOS 18 فما فوق)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Zähler-Button, nur einen Wisch entfernt (ab iOS 18)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tek kaydırmayla ulaşılan bir sayaç düğmesi (iOS 18 ve üzeri)"
-          }
-        }
-      }
-    },
     "Add" : {
       "comment" : "VoiceOver — 카운터 추가 버튼",
       "localizations" : {
@@ -42,6 +20,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add the button once, then count with a swipe (iOS 18 and later)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف الزر مرة واحدة، ثم عُدّ بسحبة واحدة (iOS 18 فما فوق)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Button einmal hinzufügen, dann mit einem Wisch zählen (ab iOS 18)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düğmeyi bir kez ekle, sonra tek kaydırmayla say (iOS 18 ve üzeri)"
           }
         }
       }
@@ -94,9 +94,6 @@
         }
       }
     },
-    "count!! Pro" : {
-      "shouldTranslate" : false
-    },
     "Count from your Lock Screen and Home Screen without opening the app" : {
       "localizations" : {
         "ar" : {
@@ -140,6 +137,9 @@
           }
         }
       }
+    },
+    "count!! Pro" : {
+      "shouldTranslate" : false
     },
     "Counter names" : {
       "localizations" : {

@@ -34,7 +34,8 @@ struct PaywallView: View {
       // 토글 모양이면 충분하고, button.horizontal.top.press는 내려받기처럼 보여서 뺐다
       symbol: "switch.2",
       title: "Control Center",
-      detail: "A counter button one swipe away (iOS 18 and later)"
+      // 제어 센터 버튼은 사용자가 한 번 직접 추가해야 한다. 그 사실을 빼면 과장이 된다
+      detail: "Add the button once, then count with a swipe (iOS 18 and later)"
     ),
     ProFeature(
       symbol: "applewatch",
