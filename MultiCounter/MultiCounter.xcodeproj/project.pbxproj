@@ -33,10 +33,10 @@
 		D67B72A62C7B55F900587FDF /* MultiCounterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A52C7B55F900587FDF /* MultiCounterApp.swift */; };
 		D67B72A82C7B55F900587FDF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A72C7B55F900587FDF /* ContentView.swift */; };
 		D67B72AA2C7B55F900587FDF /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72A92C7B55F900587FDF /* Item.swift */; };
-		D6A1C0DE2C7B55FA00587F02 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */; };
 		D67B72AC2C7B55FA00587FDF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D67B72AB2C7B55FA00587FDF /* Assets.xcassets */; };
 		D67B72B02C7B55FA00587FDF /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D67B72AF2C7B55FA00587FDF /* Preview Assets.xcassets */; };
 		D67B72B72C7B65D200587FDF /* CountStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D67B72B62C7B65D200587FDF /* CountStateView.swift */; };
+		D6A1C0DE2C7B55FA00587F02 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */; };
 		D7FE1550E19CC88628B38389 /* MultiCounterWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6283126031F58A0D9D8A9C1B /* MultiCounterWatchApp.swift */; };
 		E53225768AD4A205290EE165 /* CounterIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60857B7C8DB995D63FD2E251 /* CounterIntents.swift */; };
 		F7092D45A98DEB7C88E75D44 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 84AD0DE4A4D99E24585121A9 /* Foundation.framework */; };
@@ -115,13 +115,13 @@
 		D67B72A52C7B55F900587FDF /* MultiCounterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCounterApp.swift; sourceTree = "<group>"; };
 		D67B72A72C7B55F900587FDF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D67B72A92C7B55F900587FDF /* Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Item.swift; sourceTree = "<group>"; };
-		D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D67B72AB2C7B55FA00587FDF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D67B72AD2C7B55FA00587FDF /* MultiCounter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MultiCounter.entitlements; sourceTree = "<group>"; };
 		D67B72AF2C7B55FA00587FDF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		D67B72B62C7B65D200587FDF /* CountStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountStateView.swift; sourceTree = "<group>"; };
 		D6A18CAD2C80C1A20048663E /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D6A18CAF2C80C1A20048663E /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		E13D1AD168817CF6B163B45A /* PaywallView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		F288C8CCA8BF9D9749EEBE75 /* CounterWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -612,7 +612,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -632,7 +632,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -675,7 +675,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -689,7 +689,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
