@@ -19,9 +19,10 @@
 count!! – Tally Click Counter
 ```
 
-**부제 (29/30)**
+**부제 (28/30)** — 1.3에서 변경. 영어권 검색 결과에서 이름 바로 아래 보이는 유일한 글자라
+"광고 없음"을 여기 올린다. 효과가 가장 약한 `laps`만 뺐다 (1.2: `Clicker for Reps, Rows & Laps`)
 ```
-Clicker for Reps, Rows & Laps
+Ad-free Clicker: Reps & Rows
 ```
 
 **키워드 (100/100)**
@@ -49,6 +50,7 @@ Features
 • Minus button to fix mistakes
 • One-tap reset
 • Color each counter
+• Name each counter
 • No ads, no account, no tracking
 
 Pro — one-time purchase
@@ -56,12 +58,14 @@ Pro — one-time purchase
 • Control Center button (iOS 18 and later)
 • Apple Watch app
 • Unlimited counters (free version includes 3)
-• Name each counter
 
 Just open it and start counting.
 ```
 
-**프로모션 텍스트** — 기존 유지
+**프로모션 텍스트** — 1.3에서 변경. 심사 없이 언제든 바꿀 수 있고 설명 맨 위에 보인다
+```
+No ads. No subscription. Just count! Tap anywhere to count, hold to count fast, and give each counter its own color and name.
+```
 
 ---
 
