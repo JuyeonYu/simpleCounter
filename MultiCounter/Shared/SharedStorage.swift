@@ -131,6 +131,11 @@ enum SharedStorage {
       && defaults.string(forKey: reviewRequestedVersionKey) != appVersion
   }
 
+  /// 이 버전에서 이미 리뷰를 물었는지
+  static func hasRequestedReview(appVersion: String) -> Bool {
+    defaults.string(forKey: reviewRequestedVersionKey) == appVersion
+  }
+
   static func markReviewRequested(appVersion: String) {
     defaults.set(appVersion, forKey: reviewRequestedVersionKey)
   }

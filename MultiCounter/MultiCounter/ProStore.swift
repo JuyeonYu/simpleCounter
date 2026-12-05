@@ -19,6 +19,8 @@ final class ProStore {
 
   private(set) var product: Product?
   private(set) var isPurchasing = false
+  /// 방금 구매를 마쳤는지 (복원은 제외). 리뷰 요청 시점 판단용
+  var justPurchased = false
 
   private var updatesTask: Task<Void, Never>?
 
@@ -78,6 +80,7 @@ final class ProStore {
     guard let result = try? await product.purchase() else { return }
     if case .success(.verified(let transaction)) = result {
       await transaction.finish()
+      justPurchased = true
       await refreshEntitlement()
     }
   }

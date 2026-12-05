@@ -65,7 +65,7 @@ struct ContentView: View {
         showPaywall = true
       }
     }
-    .sheet(isPresented: $showPaywall) {
+    .sheet(isPresented: $showPaywall, onDismiss: requestReviewAfterPurchase) {
       PaywallView()
     }
   }
@@ -365,6 +365,20 @@ struct ContentView: View {
       // 화면이 자리를 잡은 뒤에 물어본다
       try? await Task.sleep(for: .seconds(2))
       guard !showPaywall else { return }
+      SharedStorage.markReviewRequested(appVersion: version)
+      requestReview()
+    }
+  }
+
+  /// Pro를 방금 산 사용자는 가장 만족한 순간이므로 사용량 조건 없이 묻는다 (버전당 한 번은 동일)
+  private func requestReviewAfterPurchase() {
+    guard proStore.justPurchased else { return }
+    proStore.justPurchased = false
+    let version = SharedStorage.appVersion
+    guard !SharedStorage.hasRequestedReview(appVersion: version) else { return }
+    Task {
+      // 구매 화면이 닫힌 뒤 잠시 쉬었다가 묻는다
+      try? await Task.sleep(for: .seconds(1))
       SharedStorage.markReviewRequested(appVersion: version)
       requestReview()
     }
