@@ -185,39 +185,24 @@ struct ContentView: View {
     .accessibilityLabel("Pro")
   }
 
-  /// 숫자 위의 레이블 자리 (Pro).
+  /// 숫자 위의 레이블 자리.
   /// 비어 있으면 아무것도 안 보여서 자리가 있다는 걸 아무도 몰랐다.
   /// 글자를 넣는 대신 짧은 선 하나로 "여기에 쓸 수 있다"만 알린다
   @ViewBuilder
   private func labelField(_ count: Binding<CountModel>) -> some View {
     let model = count.wrappedValue
     ZStack(alignment: .bottom) {
-      if store.isPro {
-        TextField("", text: count.label)
-          .font(.system(size: 28, weight: .medium))
-          .multilineTextAlignment(.center)
-          .foregroundStyle(model.foregroundColor)
-          .tint(model.foregroundColor)
-          .lineLimit(1)
-          .submitLabel(.done)
-          .focused($isEditingLabel)
-          .onChange(of: model.label) {
-            store.save()
-          }
-      } else {
-        // 이미 넣어둔 이름은 지우지 않고 보여주기만 한다. 누르면 Pro 화면으로
-        Text(model.label)
-          .font(.system(size: 28, weight: .medium))
-          .foregroundStyle(model.foregroundColor)
-          .lineLimit(1)
-          // 비어 있어도 누를 자리가 남도록 44pt를 채운다
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .contentShape(Rectangle())
-          .onTapGesture {
-            isEditingLabel = false
-            showPaywall = true
-          }
-      }
+      TextField("", text: count.label)
+        .font(.system(size: 28, weight: .medium))
+        .multilineTextAlignment(.center)
+        .foregroundStyle(model.foregroundColor)
+        .tint(model.foregroundColor)
+        .lineLimit(1)
+        .submitLabel(.done)
+        .focused($isEditingLabel)
+        .onChange(of: model.label) {
+          store.save()
+        }
 
       if model.label.isEmpty && !isEditingLabel {
         labelHint(for: model)
@@ -227,18 +212,12 @@ struct ContentView: View {
     .padding(.horizontal)
   }
 
-  /// 빈칸 하나. Pro 전에는 자물쇠가 붙는다
+  /// 빈칸 하나
   private func labelHint(for count: CountModel) -> some View {
-    HStack(spacing: 7) {
-      Capsule()
-        .frame(width: 64, height: 2)
-      if !store.isPro {
-        Image(systemName: "lock.fill")
-          .font(.system(size: 11, weight: .semibold))
-      }
-    }
-    .foregroundStyle(count.foregroundColor.opacity(0.4))
-    .allowsHitTesting(false)
+    Capsule()
+      .frame(width: 64, height: 2)
+      .foregroundStyle(count.foregroundColor.opacity(0.4))
+      .allowsHitTesting(false)
   }
 
   /// 평소엔 진동 토글, 길게 누르면 삭제 버튼으로 바뀜

@@ -141,28 +141,6 @@
     "count!! Pro" : {
       "shouldTranslate" : false
     },
-    "Counter names" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أسماء العدادات"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Namen für Zähler"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sayaç isimleri"
-          }
-        }
-      }
-    },
     "Delete" : {
       "comment" : "VoiceOver — 카운터 삭제 버튼",
       "localizations" : {
@@ -182,28 +160,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sil"
-          }
-        }
-      }
-    },
-    "Name each counter so you know which is which" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سمِّ كل عداد لتعرف أيها أي"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benenne jeden Zähler, damit du sie auseinanderhältst"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her sayaca isim ver, hangisi hangisi karışmasın"
           }
         }
       }

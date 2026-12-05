@@ -47,11 +47,6 @@ struct PaywallView: View {
       title: "Unlimited counters",
       detail: "The free version includes 3"
     ),
-    ProFeature(
-      symbol: "tag",
-      title: "Counter names",
-      detail: "Name each counter so you know which is which"
-    ),
   ]
 
   var body: some View {
