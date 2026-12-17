@@ -97,13 +97,22 @@ enum SharedStorage {
   private static let totalCountActionsKey = "TotalCountActions"
   private static let usageDayCountKey = "UsageDayCount"
   private static let lastUsageDayKey = "LastUsageDay"
-  private static let reviewRequestedVersionKey = "ReviewRequestedVersion"
+  private static let lastReviewRequestKey = "LastReviewRequestDate"
 
   /// 리뷰를 묻기 전에 필요한 최소 사용량.
   /// 길게 누르면 0.1초마다 올라가므로 횟수만 보면 한 번의 길게 누르기로도 넘어간다.
-  /// 그래서 며칠에 걸쳐 썼는지를 같이 본다
-  static let reviewMinimumCountActions = 50
-  static let reviewMinimumUsageDays = 3
+  /// 그래서 며칠에 걸쳐 썼는지를 같이 본다.
+  /// 50회·3일이던 시절엔 하루 몇 건 들어오는 설치 중 조건을 채우는 사람이 거의 없어 평점이 0개였다
+  static let reviewMinimumCountActions = 20
+  static let reviewMinimumUsageDays = 2
+
+  /// 사용량으로 묻는 경우, 지난번에 물은 뒤 다시 묻기까지의 간격.
+  /// 예전엔 버전당 한 번이라 업데이트가 드물면 기회도 드물었다.
+  /// 너무 자주 띄우는 건 App Store가 1년에 세 번으로 막아준다
+  static let reviewRequestInterval: TimeInterval = 30 * 24 * 60 * 60
+
+  /// Pro 구매 직후에는 이 간격만 지나면 묻는다 — 가장 만족한 순간이라 놓치지 않는다
+  static let reviewAfterPurchaseInterval: TimeInterval = 7 * 24 * 60 * 60
 
   /// 위젯·제어 센터·워치에서 센 것도 포함 (모두 apply를 거침)
   private static func recordCountAction() {
@@ -123,25 +132,25 @@ enum SharedStorage {
     return "\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)"
   }
 
-  /// 충분히 써 본 사용자이고, 이 버전에서 아직 묻지 않았을 때만 true.
+  /// 충분히 써 본 사용자이고, 최근 30일 안에 묻지 않았을 때만 true.
   /// (실제로 창을 띄울지는 App Store가 다시 판단한다 — 1년에 세 번까지)
-  static func shouldRequestReview(appVersion: String) -> Bool {
+  static func shouldRequestReview(now: Date = Date()) -> Bool {
     defaults.integer(forKey: totalCountActionsKey) >= reviewMinimumCountActions
       && defaults.integer(forKey: usageDayCountKey) >= reviewMinimumUsageDays
-      && defaults.string(forKey: reviewRequestedVersionKey) != appVersion
+      && hasElapsedSinceLastReviewRequest(reviewRequestInterval, now: now)
   }
 
-  /// 이 버전에서 이미 리뷰를 물었는지
-  static func hasRequestedReview(appVersion: String) -> Bool {
-    defaults.string(forKey: reviewRequestedVersionKey) == appVersion
+  /// Pro 구매 직후 물어도 되는지 (사용량 조건 없음)
+  static func canRequestReviewAfterPurchase(now: Date = Date()) -> Bool {
+    hasElapsedSinceLastReviewRequest(reviewAfterPurchaseInterval, now: now)
   }
 
-  static func markReviewRequested(appVersion: String) {
-    defaults.set(appVersion, forKey: reviewRequestedVersionKey)
+  static func markReviewRequested(now: Date = Date()) {
+    defaults.set(now, forKey: lastReviewRequestKey)
   }
 
-  /// CFBundleShortVersionString (예: "1.2")
-  static var appVersion: String {
-    Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
+  private static func hasElapsedSinceLastReviewRequest(_ interval: TimeInterval, now: Date) -> Bool {
+    guard let last = defaults.object(forKey: lastReviewRequestKey) as? Date else { return true }
+    return now.timeIntervalSince(last) >= interval
   }
 }

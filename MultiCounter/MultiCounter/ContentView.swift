@@ -24,6 +24,10 @@ struct ContentView: View {
   @State private var selection: UUID?
   @State private var deletingCounterID: UUID?
   @State private var showPaywall = false
+  /// 세다가 손을 뗀 뒤 리뷰를 물으려고 기다리는 작업 — 다시 세면 취소된다
+  @State private var reviewTask: Task<Void, Never>?
+
+  private static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6670269897?action=write-review")!
 
   var body: some View {
     TabView(selection: $selection) {
@@ -58,7 +62,6 @@ struct ContentView: View {
         showPaywall = true
       }
       Task { await proStore.refreshEntitlement() }
-      requestReviewIfEarned()
     }
     .onOpenURL { url in
       if url.host == "pro" {
@@ -292,8 +295,27 @@ struct ContentView: View {
             .padding(.bottom, 96)
         }
       }
+
+      // 언제든 별점을 남길 수 있는 자리. 시스템 리뷰 창은 App Store가 횟수를 제한하지만
+      // 리뷰 작성 화면으로 가는 링크는 제한이 없다. 아래쪽은 페이지 점과 Pro 안내 자리라 위에 둔다
+      VStack {
+        rateButton
+          .padding(.top, 64)
+        Spacer()
+      }
     }
     .ignoresSafeArea()
+  }
+
+  private var rateButton: some View {
+    Link(destination: Self.writeReviewURL) {
+      Image(systemName: "star.bubble")
+        .font(.system(size: 22))
+        .foregroundStyle(.white.opacity(0.45))
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+    }
+    .accessibilityLabel(Text("Rate count!!"))
   }
 
   /// 글자 없이 Pro가 열어주는 자리(잠금화면·홈화면·워치)만 보여주고, 누르면 Pro 화면으로
@@ -327,6 +349,17 @@ struct ContentView: View {
       generator.impactOccurred()
     }
     store.apply(mode, to: id)
+    scheduleReviewAfterCounting()
+  }
+
+  /// 세는 도중이 아니라 손을 뗀 뒤에 묻는다. 앱을 열자마자 물으면 세려던 사람을 막아 세운다
+  private func scheduleReviewAfterCounting() {
+    reviewTask?.cancel()
+    reviewTask = Task {
+      try? await Task.sleep(for: .seconds(3))
+      guard !Task.isCancelled else { return }
+      requestReviewIfEarned()
+    }
   }
 
   private func stopRepeating() {
@@ -334,31 +367,25 @@ struct ContentView: View {
     timer = nil
   }
 
-  /// 충분히 써 본 사용자에게만 버전당 한 번 리뷰를 묻는다.
-  /// Pro 안내와 겹치면 묻지 않고, 다음에 다시 기회를 준다
+  /// 충분히 써 본 사용자에게 30일에 한 번까지 리뷰를 묻는다.
+  /// Pro 안내·레이블 입력·길게 누르기 중이면 묻지 않고, 다음에 다시 기회를 준다
   private func requestReviewIfEarned() {
-    guard !showPaywall else { return }
-    let version = SharedStorage.appVersion
-    guard SharedStorage.shouldRequestReview(appVersion: version) else { return }
-    Task {
-      // 화면이 자리를 잡은 뒤에 물어본다
-      try? await Task.sleep(for: .seconds(2))
-      guard !showPaywall else { return }
-      SharedStorage.markReviewRequested(appVersion: version)
-      requestReview()
-    }
+    guard !showPaywall, !isEditingLabel, timer == nil,
+          scenePhase == .active,
+          SharedStorage.shouldRequestReview() else { return }
+    SharedStorage.markReviewRequested()
+    requestReview()
   }
 
-  /// Pro를 방금 산 사용자는 가장 만족한 순간이므로 사용량 조건 없이 묻는다 (버전당 한 번은 동일)
+  /// Pro를 방금 산 사용자는 가장 만족한 순간이므로 사용량 조건 없이 묻는다
   private func requestReviewAfterPurchase() {
     guard proStore.justPurchased else { return }
     proStore.justPurchased = false
-    let version = SharedStorage.appVersion
-    guard !SharedStorage.hasRequestedReview(appVersion: version) else { return }
+    guard SharedStorage.canRequestReviewAfterPurchase() else { return }
     Task {
       // 구매 화면이 닫힌 뒤 잠시 쉬었다가 묻는다
       try? await Task.sleep(for: .seconds(1))
-      SharedStorage.markReviewRequested(appVersion: version)
+      SharedStorage.markReviewRequested()
       requestReview()
     }
   }
