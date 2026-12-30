@@ -1,0 +1,9 @@
+{
+  "id" : "4acc3b12-5261-4cd0-b810-c444c3e1ad3d",
+  "targets" : [
+    {
+      "id" : "6dbd6cf2-2891-45f2-bd46-d5b051cab56f",
+      "name" : "MultiCounter"
+    }
+  ]
+}
