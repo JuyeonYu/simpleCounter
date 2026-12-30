@@ -189,6 +189,29 @@
     "Pro" : {
       "shouldTranslate" : false
     },
+    "Rate count!!" : {
+      "comment" : "VoiceOver — 추가 페이지의 별점 남기기 버튼",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيّم count!!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "count!! bewerten"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "count!!'ı değerlendir"
+          }
+        }
+      }
+    },
     "Restore Purchases" : {
       "localizations" : {
         "ar" : {
