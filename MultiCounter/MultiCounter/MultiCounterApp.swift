@@ -10,6 +10,7 @@ import SwiftUI
 @main
 struct MultiCounterApp: App {
   init() {
+    Analytics.start()
     WatchSync.shared.activate()
   }
 

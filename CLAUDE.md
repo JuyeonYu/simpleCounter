@@ -1,0 +1,14 @@
+# count!! (simpleCounter)
+
+## PostHog
+- APP_KEY: count
+- 핵심 행동: 앱 안에서 처음 +1 (위젯·제어 센터·워치에서 센 것은 제외)
+- core_action kind 값: 없음 (core_action을 보내지 않음)
+- 앱 고유 이벤트: 없음
+- paywall_shown reason 값: badge, add_page, limit_counters, widget, control_center (`Analytics.PaywallReason`)
+- 규격과 다른 점:
+  - 이벤트는 앱 생명주기 자동 수집 + activated, paywall_shown, purchase만 보낸다. 그 밖의 이벤트는 beforeSend에서 버린다
+  - env를 SDK 설정 전에 영수증 파일 이름으로 먼저 정한다 (첫 실행의 Application Installed가 unknown이 되지 않게)
+  - 설정 화면이 없어 버전 7번 탭 스위치가 없다. is_internal은 env로만 정한다
+- 구현: MultiCounter/MultiCounter/Analytics.swift
+- 공통 규격: ~/.claude/skills/posthog-standard 스킬

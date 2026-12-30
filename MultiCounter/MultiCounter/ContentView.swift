@@ -55,14 +55,14 @@ struct ContentView: View {
       store.reload()
       SharedStorage.recordUsageDay()
       if SharedStorage.consumePendingPaywall() {
-        showPaywall = true
+        openPaywall(.controlCenter)
       }
       Task { await proStore.refreshEntitlement() }
       requestReviewIfEarned()
     }
     .onOpenURL { url in
       if url.host == "pro" {
-        showPaywall = true
+        openPaywall(.widget)
       }
     }
     .sheet(isPresented: $showPaywall, onDismiss: requestReviewAfterPurchase) {
@@ -170,7 +170,7 @@ struct ContentView: View {
   private var proBadge: some View {
     Button {
       isEditingLabel = false
-      showPaywall = true
+      openPaywall(.badge)
     } label: {
       Image(systemName: "crown.fill")
         .font(.system(size: 19, weight: .semibold))
@@ -299,7 +299,7 @@ struct ContentView: View {
   /// 글자 없이 Pro가 열어주는 자리(잠금화면·홈화면·워치)만 보여주고, 누르면 Pro 화면으로
   private var proTeaser: some View {
     Button {
-      showPaywall = true
+      openPaywall(.addPage)
     } label: {
       HStack(spacing: 28) {
         ForEach(["lock.iphone", "apps.iphone", "applewatch"], id: \.self) { symbol in
@@ -327,6 +327,15 @@ struct ContentView: View {
       generator.impactOccurred()
     }
     store.apply(mode, to: id)
+    if mode == .plus {
+      Analytics.countedUp()
+    }
+  }
+
+  private func openPaywall(_ reason: Analytics.PaywallReason) {
+    guard !showPaywall else { return }
+    showPaywall = true
+    Analytics.track(.paywallShown(reason: reason))
   }
 
   private func stopRepeating() {
@@ -365,7 +374,7 @@ struct ContentView: View {
 
   private func addCounter() {
     guard let counter = store.addCounter() else {
-      showPaywall = true
+      openPaywall(.limitCounters)
       return
     }
     withAnimation {

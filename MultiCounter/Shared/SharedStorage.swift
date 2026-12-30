@@ -29,6 +29,11 @@ enum SharedStorage {
     return counters
   }
 
+  /// 이 앱을 쓴 적이 있어 저장된 카운터가 있는지 (App Group으로 옮기기 전 데이터 포함)
+  static var hasSavedCounters: Bool {
+    defaults.data(forKey: countersKey) != nil || UserDefaults.standard.data(forKey: countersKey) != nil
+  }
+
   static func saveCounters(_ counters: [CountModel]) {
     guard let data = try? JSONEncoder().encode(counters) else { return }
     defaults.set(data, forKey: countersKey)

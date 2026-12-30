@@ -81,6 +81,11 @@ final class ProStore {
     if case .success(.verified(let transaction)) = result {
       await transaction.finish()
       justPurchased = true
+      Analytics.track(.purchase(
+        product: product.id,
+        price: product.price,
+        currency: product.priceFormatStyle.currencyCode
+      ))
       await refreshEntitlement()
     }
   }

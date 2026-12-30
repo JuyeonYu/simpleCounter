@@ -43,6 +43,8 @@
 		F9DD87981E4D70719CEB6674 /* CountModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6489EEAFE089FAF8AD4AE16B /* CountModel.swift */; };
 		FAD92CDFA7567C84F2F0BBF1 /* CounterIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60857B7C8DB995D63FD2E251 /* CounterIntents.swift */; };
 		FFA34A854FCA72D8AA7EC631 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0D1E9BA19F8192DD45A75E6 /* WidgetKit.framework */; };
+		A7C0DE012E9A000000000002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9A000000000001 /* Analytics.swift */; };
+		A7C0DE012E9A000000000005 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = A7C0DE012E9A000000000004 /* PostHog */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -124,6 +126,7 @@
 		D6A1C0DE2C7B55FA00587F01 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		E13D1AD168817CF6B163B45A /* PaywallView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		F288C8CCA8BF9D9749EEBE75 /* CounterWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterWidget.swift; sourceTree = "<group>"; };
+		A7C0DE012E9A000000000001 /* Analytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +152,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7C0DE012E9A000000000005 /* PostHog in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,6 +239,7 @@
 				880575A753C7D04D27882E4B /* ProStore.swift */,
 				0ADA5DF8D5CAFD3618D7A43D /* WatchSync.swift */,
 				E13D1AD168817CF6B163B45A /* PaywallView.swift */,
+				A7C0DE012E9A000000000001 /* Analytics.swift */,
 				027B03FC0E35E430A887657C /* Products.storekit */,
 			);
 			path = MultiCounter;
@@ -309,6 +314,9 @@
 				2F1D135A8A2AC4A42D1BF646 /* PBXTargetDependency */,
 			);
 			name = MultiCounter;
+			packageProductDependencies = (
+				A7C0DE012E9A000000000004 /* PostHog */,
+			);
 			productName = MultiCounter;
 			productReference = D67B72A22C7B55F900587FDF /* MultiCounter.app */;
 			productType = "com.apple.product-type.application";
@@ -357,6 +365,9 @@
 				tr,
 			);
 			mainGroup = D67B72992C7B55F900587FDF;
+			packageReferences = (
+				A7C0DE012E9A000000000003 /* XCRemoteSwiftPackageReference "posthog-ios" */,
+			);
 			productRefGroup = D67B72A32C7B55F900587FDF /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -436,6 +447,7 @@
 				ABA61E672259DDA83D0BE545 /* ProStore.swift in Sources */,
 				58B603BA3DA07B12CE551331 /* WatchSync.swift in Sources */,
 				D16A38ACD149431CDD5A34C8 /* PaywallView.swift in Sources */,
+				A7C0DE012E9A000000000002 /* Analytics.swift in Sources */,
 				F9DD87981E4D70719CEB6674 /* CountModel.swift in Sources */,
 				C1EE6363FC77BBCAF2364B2E /* extensions.swift in Sources */,
 				5924E25474DD7D48046FF512 /* SharedStorage.swift in Sources */,
@@ -818,6 +830,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A7C0DE012E9A000000000003 /* XCRemoteSwiftPackageReference "posthog-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PostHog/posthog-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.98.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A7C0DE012E9A000000000004 /* PostHog */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7C0DE012E9A000000000003 /* XCRemoteSwiftPackageReference "posthog-ios" */;
+			productName = PostHog;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D67B729A2C7B55F900587FDF /* Project object */;
 }
