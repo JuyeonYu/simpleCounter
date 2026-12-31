@@ -46,6 +46,10 @@
 		A7C0DE012E9A000000000002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9A000000000001 /* Analytics.swift */; };
 		A7C0DE012E9A000000000005 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = A7C0DE012E9A000000000004 /* PostHog */; };
 		A7C0DE012E9B000000000021 /* CounterUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9B000000000020 /* CounterUITests.swift */; };
+		A7C0DE012E9B000000000040 /* StoreFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9B000000000030 /* StoreFrame.swift */; };
+		A7C0DE012E9B000000000041 /* StoreScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9B000000000031 /* StoreScreenshots.swift */; };
+		A7C0DE012E9B000000000042 /* store-ko.json in Resources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9B000000000032 /* store-ko.json */; };
+		A7C0DE012E9B000000000043 /* store-en.json in Resources */ = {isa = PBXBuildFile; fileRef = A7C0DE012E9B000000000033 /* store-en.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -137,6 +141,10 @@
 		A7C0DE012E9A000000000001 /* Analytics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 		A7C0DE012E9B000000000001 /* MultiCounterUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MultiCounterUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7C0DE012E9B000000000020 /* CounterUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterUITests.swift; sourceTree = "<group>"; };
+		A7C0DE012E9B000000000030 /* StoreFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreFrame.swift; sourceTree = "<group>"; };
+		A7C0DE012E9B000000000031 /* StoreScreenshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreScreenshots.swift; sourceTree = "<group>"; };
+		A7C0DE012E9B000000000032 /* store-ko.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "store-ko.json"; sourceTree = "<group>"; };
+		A7C0DE012E9B000000000033 /* store-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "store-en.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -300,8 +308,20 @@
 			isa = PBXGroup;
 			children = (
 				A7C0DE012E9B000000000020 /* CounterUITests.swift */,
+				A7C0DE012E9B000000000034 /* Store */,
 			);
 			path = MultiCounterUITests;
+			sourceTree = "<group>";
+		};
+		A7C0DE012E9B000000000034 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				A7C0DE012E9B000000000030 /* StoreFrame.swift */,
+				A7C0DE012E9B000000000031 /* StoreScreenshots.swift */,
+				A7C0DE012E9B000000000032 /* store-ko.json */,
+				A7C0DE012E9B000000000033 /* store-en.json */,
+			);
+			path = Store;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -459,6 +479,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A7C0DE012E9B000000000042 /* store-ko.json in Resources */,
+				A7C0DE012E9B000000000043 /* store-en.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,6 +540,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A7C0DE012E9B000000000021 /* CounterUITests.swift in Sources */,
+				A7C0DE012E9B000000000040 /* StoreFrame.swift in Sources */,
+				A7C0DE012E9B000000000041 /* StoreScreenshots.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -17,3 +17,8 @@
 - UI 테스트: MultiCounter/MultiCounterUITests. PR마다 Xcode Cloud "PR Check"가 iPhone 시뮬레이터에서 돌리고, 통과한 PR만 main에 합친다
 - 화면 요소는 `counter.`으로 시작하는 accessibilityIdentifier로 찾는다 (사용자에게 안 보임). 지우거나 바꾸면 테스트도 같이 바꾼다
 - 자동으로 안 보는 것: 구매·복원, 진동, 위젯, 제어 센터, 애플워치
+
+## 스토어 스크린샷
+- MultiCounter/MultiCounterUITests/Store: 앱을 한 번 돌며 문구와 배경을 얹은 앱스토어용 그림을 만든다. 출시 앱에는 안 들어간다
+- `screenshots/`로 시작하는 브랜치를 푸시하면 Xcode Cloud "Store Screenshots"가 찍는다 (스킴도 같은 이름). PR Check에서는 건너뛴다. 앱스토어에 올리지는 않는다
+- 문구는 언어별 store-ko.json, store-en.json, 카운터 색과 배경은 StoreScreenshots.swift, 화면 틀은 StoreFrame.swift(앱마다 같은 파일이라 한 앱에서만 고치지 않는다)

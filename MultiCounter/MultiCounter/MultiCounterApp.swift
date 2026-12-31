@@ -18,6 +18,11 @@ struct MultiCounterApp: App {
         defaults.dictionaryRepresentation().keys.forEach(defaults.removeObject(forKey:))
       }
     }
+    // 스토어 스크린샷: 색과 이름을 정해 둔 카운터로 시작한다
+    if let seed = ProcessInfo.processInfo.environment["UITEST_COUNTERS"],
+       let counters = try? JSONDecoder().decode([CountModel].self, from: Data(seed.utf8)) {
+      SharedStorage.saveCounters(counters)
+    }
     #endif
     Analytics.start()
     WatchSync.shared.activate()

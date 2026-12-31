@@ -47,6 +47,11 @@
                BlueprintName = "MultiCounterUITests"
                ReferencedContainer = "container:MultiCounter.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "StoreScreenshots">
+               </Test>
+            </SkippedTests>
          </TestableReference>
       </Testables>
    </TestAction>
