@@ -192,3 +192,23 @@ extension CounterUITests {
     }
   }
 }
+
+// 확인용: 클라우드에서 어떤 테스트가 실제로 돌았는지 이름과 결과를 실패 메시지로 남긴다. 다음 커밋에서 지운다.
+final class ProbeLog: NSObject, XCTestObservation {
+    static let shared = ProbeLog()
+    var lines: [String] = []
+
+    func testCaseDidFinish(_ testCase: XCTestCase) {
+        guard let run = testCase.testRun else { return }
+        let result = run.hasBeenSkipped ? "skipped" : (run.hasSucceeded ? "passed" : "failed")
+        lines.append("\(testCase.name) \(result) \(Int(run.testDuration.rounded()))s")
+    }
+}
+
+final class AAAProbeStart: XCTestCase {
+    func testStart() { XCTestObservationCenter.shared.addTestObserver(ProbeLog.shared) }
+}
+
+final class ZZZProbeReport: XCTestCase {
+    func testReport() { XCTFail("PROBE \(ProbeLog.shared.lines.count) tests\n" + ProbeLog.shared.lines.joined(separator: "\n")) }
+}
