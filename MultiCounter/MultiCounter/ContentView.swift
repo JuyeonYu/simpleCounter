@@ -92,6 +92,7 @@ struct ContentView: View {
               .lineLimit(1)
               .font(.system(size: geo.size.width))
               .minimumScaleFactor(0.1)
+              .accessibilityIdentifier("counter.value")
               .frame(maxWidth: .infinity, maxHeight: .infinity)
               .contentShape(Rectangle())
               .onTapGesture {
@@ -133,6 +134,7 @@ struct ContentView: View {
                                    foreground: count.wrappedValue.foregroundColor))
                   .padding()
               })
+              .accessibilityIdentifier("counter.mode")
 
               labelField(count)
             }
@@ -209,6 +211,7 @@ struct ContentView: View {
         .lineLimit(1)
         .submitLabel(.done)
         .focused($isEditingLabel)
+        .accessibilityIdentifier("counter.label")
         .onChange(of: model.label) {
           store.save()
         }
@@ -267,6 +270,7 @@ struct ContentView: View {
           }
         }
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("counter.haptics")
     }
   }
 
@@ -291,6 +295,7 @@ struct ContentView: View {
           }
       }
       .accessibilityLabel("Add")
+      .accessibilityIdentifier("counter.add")
 
       // 앱 밖에서도 셀 수 있다는 걸 알리는 유일한 자리.
       // 이게 없으면 위젯을 홈 화면에 먼저 올려본 사람만 Pro가 있다는 걸 알게 된다
