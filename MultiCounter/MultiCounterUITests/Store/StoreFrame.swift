@@ -7,6 +7,7 @@
 //  target, so none of it is in the app that ships.
 //
 
+import CryptoKit
 import SwiftUI
 import UIKit
 import XCTest
@@ -178,6 +179,12 @@ private struct StoreStatusBar: View {
 
 /// Base class for an app's StoreScreenshots. It has no tests of its own.
 class StoreScreenshotCase: XCTestCase {
+    override func tearDown() {
+        continueAfterFailure = true
+        StoreProbe.report()
+        super.tearDown()
+    }
+
     /// Captions for one language, from store-<language>.json in this test bundle.
     func captions(_ language: String) throws -> [String: StoreCaption] {
         let url = try XCTUnwrap(
@@ -211,9 +218,9 @@ class StoreScreenshotCase: XCTestCase {
                 XCTAssertEqual(image.cgImage?.height, Int(size.points.height * 3))
 
                 let name = "\(language)-\(order)-\(scene)-\(theme.name)-\(size.name).png"
-                let attachment = XCTAttachment(
-                    data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png"
-                )
+                let png = try XCTUnwrap(image.pngData())
+                StoreProbe.keep(name, png)
+                let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
                 attachment.name = name
                 attachment.lifetime = .keepAlways
                 add(attachment)
@@ -277,5 +284,18 @@ private extension UIColor {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
         getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         return 0.299 * red + 0.587 * green + 0.114 * blue > 0.55
+    }
+}
+
+//  Temporary: tells whether two runs make the same pictures. Not merged.
+
+enum StoreProbe {
+    nonisolated(unsafe) static var lines: [String] = []
+    static func keep(_ name: String, _ data: Data) {
+        lines.append("HASH|\(name)|" + SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined().prefix(20))
+    }
+    static func report() {
+        for line in lines { XCTFail(line) }
+        lines = []
     }
 }
