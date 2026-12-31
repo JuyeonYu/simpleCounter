@@ -177,6 +177,7 @@ class StoreScreenshotCase: XCTestCase {
                 XCTAssertEqual(image.cgImage?.height, Int(size.points.height * 3))
 
                 let name = "\(language)-\(order)-\(scene)-\(theme.name)-\(size.name).png"
+                if size.name == "large" { StoreProbe.keep(name, image, width: 480, quality: 0.55) }
                 let attachment = XCTAttachment(
                     data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png"
                 )
