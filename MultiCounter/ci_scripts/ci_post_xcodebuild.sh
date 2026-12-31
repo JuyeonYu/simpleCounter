@@ -6,4 +6,4 @@
 [ -z "$CI_PULL_REQUEST_NUMBER" ] || exit 0
 
 cd "$(dirname "$0")" || exit 1
-exec xcrun python3 cloud_probe.py "$CI_RESULT_BUNDLE_PATH" 0
+exec xcrun python3 cloud_probe.py "$CI_RESULT_BUNDLE_PATH" 37
