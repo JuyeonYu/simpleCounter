@@ -50,6 +50,16 @@ enum SharedStorage {
     return counters[index]
   }
 
+  /// 초기화를 되돌릴 때처럼 값을 직접 정함. 사용량에는 넣지 않는다
+  @discardableResult
+  static func setValue(_ value: Int, of id: UUID) -> CountModel? {
+    var counters = loadCounters()
+    guard let index = counters.firstIndex(where: { $0.id == id }) else { return nil }
+    counters[index].value = value
+    saveCounters(counters)
+    return counters[index]
+  }
+
   /// 처음 실행 시 기존 앱 저장소의 데이터를 공유 저장소로 옮김
   static func migrateIfNeeded() {
     guard defaults.data(forKey: countersKey) == nil else { return }

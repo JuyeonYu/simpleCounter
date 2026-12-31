@@ -19,6 +19,14 @@ final class ProStore {
 
   private(set) var product: Product?
   private(set) var isPurchasing = false
+  /// 가격을 불러오지 못했는지. 구매 버튼이 계속 돌기만 하지 않게 다시 시도로 바꾼다
+  private(set) var isProductUnavailable = false
+  /// 구매·복원 결과 중 화면만 봐서는 알 수 없는 것
+  private(set) var notice: Notice?
+
+  enum Notice {
+    case pending, purchaseFailed, nothingToRestore, restoreFailed
+  }
   /// 방금 구매를 마쳤는지 (복원은 제외). 리뷰 요청 시점 판단용
   var justPurchased = false
 
@@ -48,7 +56,14 @@ final class ProStore {
   }
 
   func loadProduct() async {
+    isProductUnavailable = false
     product = try? await Product.products(for: [Self.productID]).first
+    isProductUnavailable = product == nil
+  }
+
+  /// 구매 화면을 새로 열 때, 지난번 메시지를 지움
+  func clearNotice() {
+    notice = nil
   }
 
   func refreshEntitlement() async {
@@ -75,10 +90,20 @@ final class ProStore {
     if product == nil { await loadProduct() }
     guard let product, !isPurchasing else { return }
     isPurchasing = true
+    notice = nil
     defer { isPurchasing = false }
 
-    guard let result = try? await product.purchase() else { return }
-    if case .success(.verified(let transaction)) = result {
+    let result: Product.PurchaseResult
+    do {
+      result = try await product.purchase()
+    } catch StoreKitError.userCancelled {
+      return
+    } catch {
+      notice = .purchaseFailed
+      return
+    }
+    switch result {
+    case .success(.verified(let transaction)):
       await transaction.finish()
       justPurchased = true
       Analytics.track(.purchase(
@@ -87,12 +112,33 @@ final class ProStore {
         currency: product.priceFormatStyle.currencyCode
       ))
       await refreshEntitlement()
+    case .success(.unverified):
+      notice = .purchaseFailed
+    case .pending:
+      // 가족의 구입 요청처럼 승인이 끝나야 하는 구매. 승인되면 Transaction.updates로 들어온다
+      notice = .pending
+    case .userCancelled:
+      break
+    @unknown default:
+      notice = .purchaseFailed
     }
   }
 
   func restore() async {
-    try? await AppStore.sync()
+    guard !isPurchasing else { return }
+    isPurchasing = true
+    notice = nil
+    defer { isPurchasing = false }
+    do {
+      try await AppStore.sync()
+    } catch StoreKitError.userCancelled {
+      return
+    } catch {
+      notice = .restoreFailed
+      return
+    }
     await refreshEntitlement()
+    if !CounterStore.shared.isPro { notice = .nothingToRestore }
   }
 
   /// 저장된 데이터가 없어도 예전 버전으로 처음 설치한 사용자라면 기존 사용자로 인정

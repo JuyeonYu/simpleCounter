@@ -8,6 +8,7 @@
 - paywall_shown reason 값: badge, add_page, limit_counters, widget, control_center (`Analytics.PaywallReason`)
 - 규격과 다른 점:
   - 이벤트는 앱 생명주기 자동 수집 + activated, paywall_shown, purchase만 보낸다. 그 밖의 이벤트는 beforeSend에서 버린다
+  - Application Installed에 `existing_user`를 붙인다. 분석이 없던 버전에서 업데이트한 사람도 SDK가 설치로 보내서, 새 설치는 `existing_user = false`로 센다 (1.5부터)
   - env를 SDK 설정 전에 영수증 파일 이름으로 먼저 정한다 (첫 실행의 Application Installed가 unknown이 되지 않게)
   - 설정 화면이 없어 버전 7번 탭 스위치가 없다. is_internal은 env로만 정한다
 - 구현: MultiCounter/MultiCounter/Analytics.swift
