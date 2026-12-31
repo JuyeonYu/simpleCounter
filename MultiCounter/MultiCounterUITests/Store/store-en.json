@@ -1,0 +1,6 @@
+{
+  "plus": { "title": "Tap the number\nto count up", "subtitle": "No ads · No account" },
+  "minus": { "title": "Miscounted?\nSwitch to minus", "subtitle": "The top button changes the mode" },
+  "reset": { "title": "Done counting?\nBack to zero", "subtitle": "Switch to reset and tap once" },
+  "label": { "title": "A color and name\nfor every counter", "subtitle": "Reps · Rows · Inventory" }
+}
