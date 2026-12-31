@@ -86,6 +86,9 @@ final class StoreScreenshots: StoreScreenshotCase {
       settle(1)
       try shoot(scene.name, order: index + 1, language: language, captions: captions, themes: [scene.theme])
     }
+    settle(0)
+    continueAfterFailure = true
+    StoreProbe.report()
   }
 
   /// 옆 페이지도 화면 밖에 같이 있으므로 지금 보이는 것만 고른다
