@@ -28,13 +28,26 @@ final class CounterStore {
 
   /// 위젯·제어 센터·워치가 바꾼 값을 다시 읽음
   func reload() {
+    let before = counters
     counters = SharedStorage.loadCounters()
     isPro = SharedStorage.isPro
     isLegacyUser = SharedStorage.isLegacyUser
+    // 위젯·제어 센터에서 센 값은 워치로 가지 않으므로, 앱이 읽은 김에 보낸다
+    if !before.isEmpty, before != counters {
+      WatchSync.shared.push(counters: counters, isPro: isPro)
+    }
   }
 
   func apply(_ mode: CountMode, to id: UUID) {
     guard let updated = SharedStorage.apply(mode, to: id),
+          let index = counters.firstIndex(where: { $0.id == id }) else { return }
+    counters[index] = updated
+    notifyChange()
+  }
+
+  /// 초기화하기 전 값으로 되돌림
+  func restore(value: Int, to id: UUID) {
+    guard let updated = SharedStorage.setValue(value, of: id),
           let index = counters.firstIndex(where: { $0.id == id }) else { return }
     counters[index] = updated
     notifyChange()

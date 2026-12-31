@@ -21,6 +21,7 @@ enum Analytics {
   private static let envKey = "analytics.env"
   private static let activatedKey = "analytics.activatedSent"
   private static let existingUserCheckedKey = "analytics.existingUserChecked"
+  private static let existingUserKey = "analytics.existingUser"
 
   /// 이 목록에 없는 이벤트는 SDK가 자동으로 만들어도 보내지 않는다
   private static let allowedEvents: Set<String> = [
@@ -61,6 +62,10 @@ enum Analytics {
       event.properties["app"] = appKey
       event.properties["env"] = environment
       event.properties["is_internal"] = isInternal
+      // 분석이 없던 버전에서 업데이트한 사람도 SDK는 설치로 보낸다. 새 설치와 나눠 볼 수 있게 표시한다
+      if event.event == "Application Installed" {
+        event.properties["existing_user"] = UserDefaults.standard.bool(forKey: existingUserKey)
+      }
       return event
     }
     PostHogSDK.shared.setup(config)
@@ -99,6 +104,7 @@ enum Analytics {
     defaults.set(true, forKey: existingUserCheckedKey)
     if SharedStorage.hasSavedCounters {
       defaults.set(true, forKey: activatedKey)
+      defaults.set(true, forKey: existingUserKey)
     }
   }
 

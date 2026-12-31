@@ -26,8 +26,17 @@ struct ContentView: View {
   @State private var showPaywall = false
   /// 다 센 뒤 리뷰를 물으려고 기다리는 작업 — 다시 세면 취소된다
   @State private var reviewTask: Task<Void, Never>?
+  /// 방금 초기화한 카운터와 그 전 값. 잠깐 되돌리기 버튼을 보여준다
+  @State private var undo: ResetUndo?
+  @State private var undoTask: Task<Void, Never>?
+  @State private var keepAwakeTask: Task<Void, Never>?
 
   private static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6670269897?action=write-review")!
+
+  private struct ResetUndo: Equatable {
+    let id: UUID
+    let value: Int
+  }
 
   var body: some View {
     TabView(selection: $selection) {
@@ -53,13 +62,14 @@ struct ContentView: View {
       deletingCounterID = nil
       isEditingLabel = false
       reviewTask?.cancel()
-    }
-    .onChange(of: mode) {
-      reviewTask?.cancel()
+      // 모드는 모든 카운터가 같이 쓴다. 초기화로 둔 채 옆으로 넘기면 거기서 한 번 누른 것이 값을 지운다
+      mode = .plus
+      hideUndo()
     }
     .onChange(of: scenePhase) {
       // 기다리던 중에 앱을 나가면, 다시 열었을 때 뒤늦게 뜨지 않게 취소
       reviewTask?.cancel()
+      stopKeepingAwake()
       guard scenePhase == .active else { return }
       // 위젯·제어 센터·워치에서 바뀐 값 반영
       store.reload()
@@ -112,6 +122,8 @@ struct ContentView: View {
                   commonAction(id: id)
                   return
                 }
+                // 0.1초 뒤가 아니라 누른 즉시 한 번 센다 (짧게 길게 누르면 하나도 안 세지던 문제)
+                commonAction(id: id)
                 timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
                   commonAction(id: id)
                 }
@@ -125,6 +137,7 @@ struct ContentView: View {
             // 모드 버튼과 레이블은 숫자 위에 겹쳐서 배치
             VStack(spacing: 0) {
               Button(action: {
+                reviewTask?.cancel()
                 mode = mode.next()
               }, label: {
                 Image(systemName: mode.symbolName)
@@ -139,6 +152,11 @@ struct ContentView: View {
               labelField(count)
             }
             .padding(.top, 34)
+          }
+          .overlay(alignment: .bottom) {
+            if let undo, undo.id == count.wrappedValue.id {
+              undoButton(undo, color: count.wrappedValue.foregroundColor)
+            }
           }
           // 결제 입구를 마지막 페이지에 숨겨두지 않는다. 구매 전에는 항상 여기 있다
           .overlay(alignment: .topTrailing) {
@@ -174,6 +192,30 @@ struct ContentView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(count.wrappedValue.backgroundColor)
     }
+  }
+
+  /// 초기화한 직후 잠깐 보이는 되돌리기. 돌아갈 숫자를 같이 보여줘 무엇을 하는 버튼인지 알게 한다
+  private func undoButton(_ undo: ResetUndo, color: Color) -> some View {
+    Button {
+      store.restore(value: undo.value, to: undo.id)
+      hideUndo()
+    } label: {
+      HStack(spacing: 8) {
+        Image(systemName: "arrow.uturn.backward")
+        Text(verbatim: "\(undo.value)")
+          .monospacedDigit()
+      }
+      .font(.system(size: 22, weight: .semibold))
+      .foregroundStyle(color)
+      .padding(.horizontal, 22)
+      .frame(minHeight: 48)
+      .overlay(Capsule().stroke(color.opacity(0.5), lineWidth: 1.5))
+      .contentShape(Capsule())
+    }
+    .padding(.bottom, 16)
+    .transition(.opacity)
+    .accessibilityLabel(Text("Undo"))
+    .accessibilityIdentifier("counter.undo")
   }
 
   /// 우상단 Pro 입구. 왕관 + 금색 + 은은한 글로우 — 유료 해제를 뜻하는 가장 흔한 조합이라
@@ -360,22 +402,74 @@ struct ContentView: View {
       generator.impactOccurred()
     }
     let valueBefore = store.counters.first { $0.id == id }?.value ?? 0
-    store.apply(mode, to: id)
-    if mode == .plus {
+    let applied = mode
+    store.apply(applied, to: id)
+    keepAwake()
+    switch applied {
+    case .plus:
       Analytics.countedUp()
+      hideUndo()
+    case .minus:
+      hideUndo()
+    case .reset:
+      showUndo(ResetUndo(id: id, value: valueBefore))
+      // 초기화는 한 번 하고 끝나는 일이다. 남겨 두면 다음 탭이 세지 않고 또 지운다
+      mode = .plus
     }
-    scheduleReview(finishedCounting: mode == .reset && valueBefore >= Self.reviewMinimumFinishedValue)
+    scheduleReview(finishedCounting: applied == .reset && valueBefore >= Self.reviewMinimumFinishedValue)
+  }
+
+  // MARK: - 되돌리기
+
+  private static let undoDuration: TimeInterval = 8
+
+  private func showUndo(_ value: ResetUndo) {
+    guard value.value != 0 else { return }
+    undoTask?.cancel()
+    withAnimation { undo = value }
+    undoTask = Task {
+      try? await Task.sleep(for: .seconds(Self.undoDuration))
+      guard !Task.isCancelled else { return }
+      withAnimation { undo = nil }
+    }
+  }
+
+  private func hideUndo() {
+    undoTask?.cancel()
+    guard undo != nil else { return }
+    withAnimation { undo = nil }
+  }
+
+  // MARK: - 화면 켜 두기
+
+  /// 세는 동안에는 화면이 꺼지지 않게 한다. 다 센 뒤 배터리를 쓰지 않도록, 한동안 안 세면 원래대로 돌린다
+  private static let keepAwakeDuration: TimeInterval = 3 * 60
+
+  private func keepAwake() {
+    UIApplication.shared.isIdleTimerDisabled = true
+    keepAwakeTask?.cancel()
+    keepAwakeTask = Task {
+      try? await Task.sleep(for: .seconds(Self.keepAwakeDuration))
+      guard !Task.isCancelled else { return }
+      UIApplication.shared.isIdleTimerDisabled = false
+    }
+  }
+
+  private func stopKeepingAwake() {
+    keepAwakeTask?.cancel()
+    UIApplication.shared.isIdleTimerDisabled = false
   }
 
   /// 이만큼 센 카운터를 초기화하면 "다 셌다"고 본다
   private static let reviewMinimumFinishedValue = 10
 
   /// 세는 도중에 창이 뜨면 방해되고 별점을 잘못 누를 수도 있다.
-  /// 다 세고 초기화한 직후, 아니면 한동안 세지 않을 때만 묻는다
+  /// 다 세고 초기화한 뒤, 아니면 한동안 세지 않을 때만 묻는다
   private func scheduleReview(finishedCounting: Bool) {
     reviewTask?.cancel()
     reviewTask = Task {
-      try? await Task.sleep(for: .seconds(finishedCounting ? 1 : 8))
+      // 초기화한 뒤에는 되돌리기 버튼이 사라지고 나서 묻는다
+      try? await Task.sleep(for: .seconds(finishedCounting ? Self.undoDuration + 1 : 8))
       guard !Task.isCancelled else { return }
       requestReviewIfEarned()
     }

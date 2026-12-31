@@ -82,6 +82,7 @@ struct PaywallView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.black.ignoresSafeArea())
     .task {
+      proStore.clearNotice()
       if proStore.product == nil {
         await proStore.loadProduct()
       }
@@ -166,12 +167,30 @@ struct PaywallView: View {
         .padding(.bottom, 44)
     } else {
       VStack(spacing: 10) {
+        if let message: LocalizedStringKey = proStore.notice?.message
+          ?? (proStore.isProductUnavailable ? "Couldn't load the price. Check your connection." : nil) {
+          Text(message)
+            .font(.footnote)
+            .foregroundStyle(.white.opacity(0.8))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
         Button {
-          Task { await proStore.purchase() }
+          Task {
+            if proStore.isProductUnavailable {
+              await proStore.loadProduct()
+            } else {
+              await proStore.purchase()
+            }
+          }
         } label: {
           ZStack {
             if let product = proStore.product, !proStore.isPurchasing {
               Text(product.displayPrice)
+                .font(.title3.bold())
+            } else if proStore.isProductUnavailable {
+              Text("Try Again")
                 .font(.title3.bold())
             } else {
               // 가격을 불러오는 중이거나 구매 진행 중
@@ -183,7 +202,7 @@ struct PaywallView: View {
           .background(Capsule().fill(.proGold))
           .foregroundStyle(.black)
         }
-        .disabled(proStore.product == nil || proStore.isPurchasing)
+        .disabled((proStore.product == nil && !proStore.isProductUnavailable) || proStore.isPurchasing)
 
         Button {
           Task { await proStore.restore() }
@@ -193,9 +212,21 @@ struct PaywallView: View {
             .foregroundStyle(.white.opacity(0.45))
             .frame(height: 44)
         }
+        .disabled(proStore.isPurchasing)
       }
       .padding(.horizontal, 28)
       .padding(.bottom, 12)
+    }
+  }
+}
+
+private extension ProStore.Notice {
+  var message: LocalizedStringKey {
+    switch self {
+    case .pending: "Waiting for approval. Pro unlocks by itself once it's approved."
+    case .purchaseFailed: "The purchase didn't go through. Please try again."
+    case .nothingToRestore: "No previous purchase was found for this Apple Account."
+    case .restoreFailed: "Couldn't reach the App Store. Please try again."
     }
   }
 }

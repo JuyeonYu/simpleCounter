@@ -13,7 +13,7 @@ final class CounterUITests: XCTestCase {
     continueAfterFailure = false
   }
 
-  /// 탭하면 세고, 모드 버튼은 + → − → 초기화 → + 로 돈다
+  /// 탭하면 세고, 모드 버튼은 + → − → 초기화로 돈다. 초기화하면 다시 세기로 돌아온다
   @MainActor
   func testCountsUpDownAndResets() throws {
     let app = launchApp()
@@ -30,9 +30,41 @@ final class CounterUITests: XCTestCase {
     tapNumber(in: app)
     expectValue(0, in: app)
 
-    current("counter.mode", in: app).tap()
     tapNumber(in: app)
     expectValue(1, in: app)
+  }
+
+  /// 초기화한 직후에는 되돌릴 수 있다
+  @MainActor
+  func testUndoesReset() throws {
+    let app = launchApp()
+    for _ in 0..<3 { tapNumber(in: app) }
+    reset(in: app)
+    expectValue(0, in: app)
+
+    current("counter.undo", in: app).tap()
+    expectValue(3, in: app)
+    expect("되돌리기 버튼이 사라짐", in: app) { self.visible("counter.undo", in: app) == nil }
+  }
+
+  /// 초기화 모드로 둔 채 옆 카운터로 넘겨도, 거기서 누르면 값이 지워지지 않고 세진다
+  @MainActor
+  func testResetModeDoesNotFollowToNextCounter() throws {
+    let app = launchApp()
+    tapNumber(in: app)
+    expectValue(1, in: app)
+    app.swipeLeft()
+    expectValue(0, in: app)
+    for _ in 0..<2 { tapNumber(in: app) }
+    expectValue(2, in: app)
+
+    app.swipeRight()
+    expectValue(1, in: app)
+    for _ in 0..<2 { current("counter.mode", in: app).tap() }
+    app.swipeLeft()
+    expectValue(2, in: app)
+    tapNumber(in: app)
+    expectValue(3, in: app)
   }
 
   /// 길게 누르면 계속 세고, 손을 떼면 멈춘다
@@ -151,6 +183,13 @@ extension CounterUITests {
   @MainActor
   func tapNumber(in app: XCUIApplication) {
     current("counter.value", in: app).tap()
+  }
+
+  /// 세기 모드에서 초기화까지
+  @MainActor
+  func reset(in app: XCUIApplication) {
+    for _ in 0..<2 { current("counter.mode", in: app).tap() }
+    tapNumber(in: app)
   }
 
   @MainActor

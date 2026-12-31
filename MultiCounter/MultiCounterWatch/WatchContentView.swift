@@ -66,6 +66,8 @@ struct WatchContentView: View {
           .contentShape(Rectangle())
           .onTapGesture {
             store.apply(mode, to: counter.id)
+            // 초기화로 남겨 두면 다음 탭이나 다른 카운터에서 값을 또 지운다
+            if mode == .reset { mode = .plus }
           }
       }
     }
