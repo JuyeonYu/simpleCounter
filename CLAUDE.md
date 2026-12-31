@@ -12,3 +12,8 @@
   - 설정 화면이 없어 버전 7번 탭 스위치가 없다. is_internal은 env로만 정한다
 - 구현: MultiCounter/MultiCounter/Analytics.swift
 - 공통 규격: ~/.claude/skills/posthog-standard 스킬
+
+## 테스트
+- UI 테스트: MultiCounter/MultiCounterUITests. PR마다 Xcode Cloud "PR Check"가 iPhone 시뮬레이터에서 돌리고, 통과한 PR만 main에 합친다
+- 화면 요소는 `counter.`으로 시작하는 accessibilityIdentifier로 찾는다 (사용자에게 안 보임). 지우거나 바꾸면 테스트도 같이 바꾼다
+- 자동으로 안 보는 것: 구매·복원, 진동, 위젯, 제어 센터, 애플워치

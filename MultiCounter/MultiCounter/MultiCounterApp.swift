@@ -11,6 +11,14 @@ import SwiftUI
 @main
 struct MultiCounterApp: App {
   init() {
+    #if DEBUG
+    // UI 테스트(MultiCounterUITests)는 앞 테스트의 값을 지우고 빈 상태에서 시작한다
+    if ProcessInfo.processInfo.environment["UITEST_RESET"] == "1" {
+      for defaults in [SharedStorage.defaults, .standard] {
+        defaults.dictionaryRepresentation().keys.forEach(defaults.removeObject(forKey:))
+      }
+    }
+    #endif
     Analytics.start()
     WatchSync.shared.activate()
   }
